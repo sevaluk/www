@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моё приложение</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #f4f4f4;
+}
+
+.screen {
+  display: none;
+  padding: 10px;
+}
+
+.active {
+  display: block;
+}
+
+canvas {
+  border: 2px solid #333;
+  display: block;
+  margin: 10px auto;
+  touch-action: none;
+}
+
+button {
+  width: 45px;
+  height: 45px;
+  margin: 5px;
+  border-radius: 50%;
+  border: none;
+  font-size: 18px;
+}
+
+.controls button{
+  width: 48%;
+  height: auto;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ЭКРАН 1 -->
+<div id="screen1" class="screen active">
+
+<h3>Точки</h3>
+<canvas id="c1" width="300" height="150"></canvas>
+
+<h3>Линии</h3>
+<canvas id="c2" width="300" height="150"></canvas>
+
+<h3>Кружки</h3>
+<canvas id="c3" width="300" height="150"></canvas>
+
+<div class="controls">
+<button onclick="clearAll()">Стереть всё</button>
+<button onclick="go2()">Следующий экран</button>
+</div>
+
+</div>
+
+<!-- ЭКРАН 2 -->
+<div id="screen2" class="screen">
+
+<h3>Выбор цвета</h3>
+
+<div>
+<button style="background:black" onclick="setColor('black')"></button>
+<button style="background:red" onclick="setColor('red')"></button>
+<button style="background:blue" onclick="setColor('blue')"></button>
+<button style="background:green" onclick="setColor('green')"></button>
+<button style="background:yellow" onclick="setColor('yellow')"></button>
+</div>
+
+<canvas id="c4"></canvas>
+
+<div class="controls">
+<button onclick="clear4()">Стереть</button>
+<button onclick="back()">Назад</button>
+</div>
+
+</div>
+
+<script>
+
+let currentColor = "black";
+
+// смена экранов
+function go2(){
+  document.getElementById("screen1").classList.remove("active");
+  document.getElementById("screen2").classList.add("active");
+}
+
+function back(){
+  document.getElementById("screen2").classList.remove("active");
+  document.getElementById("screen1").classList.add("active");
+}
+
+// ===== случайный цвет для 1 экрана =====
+function randColor(){
+  return `rgb(${Math.random()*255},${Math.random()*255},${Math.random()*255})`;
+}
+
+// ===== экран 1: точки =====
+const c1 = document.getElementById("c1");
+const ctx1 = c1.getContext("2d");
+
+c1.addEventListener("click", e=>{
+  ctx1.fillStyle = randColor();
+  ctx1.beginPath();
+  ctx1.arc(e.offsetX, e.offsetY, 4, 0, Math.PI*2);
+  ctx1.fill();
+});
+
+// ===== линии =====
+const c2 = document.getElementById("c2");
+const ctx2 = c2.getContext("2d");
+
+c2.addEventListener("click", e=>{
+  ctx2.strokeStyle = randColor();
+  ctx2.beginPath();
+  ctx2.moveTo(e.offsetX, e.offsetY);
+  ctx2.lineTo(Math.random()*300, Math.random()*150);
+  ctx2.stroke();
+});
+
+// ===== круги =====
+const c3 = document.getElementById("c3");
+const ctx3 = c3.getContext("2d");
+
+c3.addEventListener("click", e=>{
+  ctx3.strokeStyle = randColor();
+  ctx3.beginPath();
+  ctx3.arc(e.offsetX, e.offsetY, Math.random()*40, 0, Math.PI*2);
+  ctx3.stroke();
+});
+
+// очистка
+function clearAll(){
+  ctx1.clearRect(0,0,300,150);
+  ctx2.clearRect(0,0,300,150);
+  ctx3.clearRect(0,0,300,150);
+}
+
+// ===== экран 2: рисование пальцем =====
+const c4 = document.getElementById("c4");
+const ctx4 = c4.getContext("2d");
+
+function resize(){
+  c4.width = window.innerWidth;
+  c4.height = window.innerHeight - 140;
+}
+resize();
+
+window.addEventListener("resize", resize);
+
+let drawing = false;
+
+c4.addEventListener("pointerdown", e=>{
+  drawing = true;
+  ctx4.beginPath();
+  ctx4.moveTo(e.offsetX, e.offsetY);
+});
+
+c4.addEventListener("pointermove", e=>{
+  if(!drawing) return;
+
+  ctx4.strokeStyle = currentColor;   // ⭐ ВАЖНО: выбранный цвет
+  ctx4.lineWidth = 3;
+
+  ctx4.lineTo(e.offsetX, e.offsetY);
+  ctx4.stroke();
+});
+
+c4.addEventListener("pointerup", ()=> drawing=false);
+
+// очистка экрана 2
+function clear4(){
+  ctx4.clearRect(0,0,c4.width,c4.height);
+}
+
+// выбор цвета
+function setColor(c){
+  currentColor = c;
+}
+
+</script>
+
+</body>
+</html>
